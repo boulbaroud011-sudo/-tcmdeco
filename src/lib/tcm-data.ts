@@ -224,7 +224,7 @@ const [{ count: reviewCount }] = await db
     .from(productReviews);
 
   if (reviewCount === 0) {
-    const reviewsToInsert = catalog.flatMap((product, productIndex) =>
+    const reviewsToInsert = catalog.filter((product) => product.slug !== "support-mural-branches-70").flatMap((product, productIndex) =>
       [0, 1, 2].map((reviewIndex) => ({
         productId: product.id,
         customerName: ["سارة", "مريم", "يوسف", "نادية", "هند", "أيوب"][(productIndex + reviewIndex) % 6],
