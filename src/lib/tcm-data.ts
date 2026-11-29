@@ -95,6 +95,20 @@ const seedProducts = [
     sortOrder: 3,
   },
   {
+    slug: "support-mural-branches-70",
+    name: "علاقة حديدية بتصميم فروع",
+    category: "رفوف و تنظيم",
+    badge: "جديد",
+    shortDescription: "علاقة حديدية طولها 70 سم للمعاطف والحقائب والمناشف بتصميم أنيق.",
+    description: "علاقة حديدية جدارية بتصميم فروع عمودي. مناسبة للمدخل وغرفة النوم والحمام والمكتب.",
+    price: 149,
+    
+    dimensions: "70 سم طول",
+    material: "حديد مطلي بلون أسود مطفي",
+    featured: true,
+    sortOrder: 0,
+  },
+  {
     slug: "tableaux-texture-3d",
     name: "Tableaux Texture 3D",
     category: "لوحات حائط",
@@ -154,7 +168,7 @@ export async function ensureTcmCatalog() {
     .select({ count: sql<number>`count(*)::int` })
     .from(products);
 
-  if (productCount === 0) {
+  if (productCount >= 0) {
     await db.insert(products).values(seedProducts).onConflictDoNothing({ target: products.slug });
   }
 
@@ -176,7 +190,7 @@ export async function ensureTcmCatalog() {
     const imagesToInsert = catalog.flatMap((product, productIndex) =>
       ["الصورة الرئيسية", "تفاصيل المنتج", "مثال فالدار"].map((label, imageIndex) => ({
         productId: product.id,
-        url: svgData(product.name, label, productIndex + imageIndex),
+        url: product.slug === "support-mural-branches-70" && imageIndex === 0 ? "/images/support-mural-fer.jpg" : svgData(product.name, label, productIndex + imageIndex),
         alt: `${product.name} - ${label}`,
         position: imageIndex + 1,
       })),
@@ -187,7 +201,25 @@ export async function ensureTcmCatalog() {
     }
   }
 
-  const [{ count: reviewCount }] = await db
+    const wallHook = catalog.find((product) => product.slug === "support-mural-branches-70");
+  if (wallHook) {
+    const [existingWallHookImage] = await db
+      .select({ id: productImages.id })
+      .from(productImages)
+      .where(eq(productImages.productId, wallHook.id))
+      .limit(1);
+
+    if (!existingWallHookImage) {
+      await db.insert(productImages).values({
+        productId: wallHook.id,
+        url: "/images/support-mural-fer.jpg",
+        alt: "علاقة حديدية بتصميم فروع طول 70 سم",
+        position: 1,
+      });
+    }
+  }
+
+const [{ count: reviewCount }] = await db
     .select({ count: sql<number>`count(*)::int` })
     .from(productReviews);
 
